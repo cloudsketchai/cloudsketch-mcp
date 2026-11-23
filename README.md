@@ -1,6 +1,8 @@
 # CloudSketch AI MCP server
 
-Generate accurate architecture, database and process diagrams from **Claude Desktop, Claude Code, Cursor, VS Code** or any other MCP client, with [CloudSketch AI](https://cloudsketchai.com).
+[![cloudsketchai/cloudsketch-mcp MCP server](https://glama.ai/mcp/servers/cloudsketchai/cloudsketch-mcp/badges/score.svg)](https://glama.ai/mcp/servers/cloudsketchai/cloudsketch-mcp)
+
+Generate accuracy-tested architecture, database and process diagrams from **Claude Desktop, Claude Code, Cursor, VS Code** or any other MCP client, with [CloudSketch AI](https://cloudsketchai.com).
 
 Ask your assistant things like:
 
