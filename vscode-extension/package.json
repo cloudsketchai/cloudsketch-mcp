@@ -1,0 +1,60 @@
+{
+  "name": "cloudsketch-ai",
+  "displayName": "CloudSketch AI: Architecture Diagram Generator",
+  "description": "Generate architecture diagrams with AI in Copilot Chat: C4, cloud, ERD, UML, sequence and flowchart diagrams as Mermaid, with a link to edit and export them in CloudSketch AI.",
+  "version": "0.1.0",
+  "publisher": "REPLACE-WITH-PUBLISHER-ID",
+  "license": "MIT",
+  "icon": "images/icon.png",
+  "galleryBanner": { "color": "#0B1E3F", "theme": "dark" },
+  "homepage": "https://cloudsketchai.com/mcp",
+  "repository": { "type": "git", "url": "https://github.com/cloudsketchai/cloudsketch-mcp.git" },
+  "bugs": { "url": "https://github.com/cloudsketchai/cloudsketch-mcp/issues", "email": "support@cloudsketchai.com" },
+  "engines": { "vscode": "^1.101.0" },
+  "categories": ["AI", "Visualization"],
+  "keywords": [
+    "diagram", "architecture", "c4", "erd", "mermaid", "uml", "flowchart", "ai", "copilot", "mcp",
+    "architecture diagram", "sequence diagram", "cloud architecture", "mcp server", "diagram generator"
+  ],
+  "activationEvents": ["onStartupFinished"],
+  "main": "./out/extension.js",
+  "contributes": {
+    "mcpServerDefinitionProviders": [
+      { "id": "cloudsketch-ai", "label": "CloudSketch AI" }
+    ],
+    "commands": [
+      { "command": "cloudsketch.setApiToken", "title": "Set API Token", "category": "CloudSketch AI" },
+      { "command": "cloudsketch.clearApiToken", "title": "Clear API Token", "category": "CloudSketch AI" },
+      { "command": "cloudsketch.getApiToken", "title": "Get an API Token", "category": "CloudSketch AI" }
+    ],
+    "configuration": {
+      "title": "CloudSketch AI",
+      "properties": {
+        "cloudsketch.serverSource": {
+          "type": "string",
+          "enum": ["bundled", "npx"],
+          "enumDescriptions": [
+            "Run the server included in this extension with VS Code's own Node.js. Nothing else to install.",
+            "Run the latest cloudsketch-mcp from npm with npx. Needs Node.js 18+ on your PATH."
+          ],
+          "default": "bundled",
+          "description": "Where the CloudSketch AI MCP server is started from."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p .",
+    "vscode:prepublish": "npm run compile",
+    "sync-server": "node scripts/sync-server.mjs",
+    "test": "node scripts/smoke-test.mjs",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@types/node": "20.19.0",
+    "@types/vscode": "1.101.0",
+    "@vscode/vsce": "3.6.0",
+    "typescript": "5.8.3"
+  }
+}
+

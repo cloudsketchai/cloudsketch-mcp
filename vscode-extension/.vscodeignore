@@ -1,0 +1,10 @@
+src/**
+scripts/**
+node_modules/**
+tsconfig.json
+PUBLISHING.md
+images/icon.svg
+**/*.map
+*.vsix
+.gitignore
+
