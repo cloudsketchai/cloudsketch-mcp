@@ -4,7 +4,7 @@ import http from 'node:http';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { handleMessage, callTool, splitViews, deepLink, TOOLS, DIAGRAM_TYPES } from './lib.mjs';
+import { handleMessage, callTool, splitViews, deepLink, guessType, TOOLS, DIAGRAM_TYPES } from './lib.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 let n = 0;
@@ -41,6 +41,10 @@ assert.strictEqual(u.searchParams.get('title'), 'Shop DB');
 assert.strictEqual(Buffer.from(u.searchParams.get('code').replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8'), 'erDiagram\n  USER ||--o{ ORDER : places');
 assert.strictEqual((await callTool('open_in_cloudsketch', { mermaid: 'graph TD\n' + 'A-->B\n'.repeat(2000) })).isError, true, 'too large for a link');
 assert.strictEqual(deepLink('x'), null);
+// 0.1.1: CloudSketch C4 views (top-down flowcharts with C4 labels) open as C4; anything else stays a flowchart.
+assert.strictEqual(guessType('flowchart TD\n  customer(["Customer<br/><small><i>[Person]</i></small>"]) --> app["App<br/><small><i>[Container: React]</i></small>"]'), 'c4');
+assert.strictEqual(guessType('flowchart TB\n  U["User [Person]"] --> W["Web [Container: React]"]'), 'flowchart', 'the site draws only top-down C4');
+assert.strictEqual(guessType('flowchart TD\n  A[Start] --> B[Check stock]'), 'flowchart');
 assert.deepStrictEqual(splitViews('===SYSTEM===\nC4Context\n===CONTAINER===\nC4Container\n').map((v) => v.name), ['System', 'Container']);
 assert.deepStrictEqual(splitViews('flowchart TD\nA-->B'), [{ name: '', code: 'flowchart TD\nA-->B' }]);
 assert.deepStrictEqual(splitViews('===SYSTEM===\nerDiagram\n  A ||--o{ B : has\n===CONTAINER===\nerDiagram\n  A ||--o{ B : has\n===COMPONENT===\nerDiagram\n  A ||--o{ B : has\n'), [{ name: '', code: 'erDiagram\n  A ||--o{ B : has' }], 'identical sections (ERD and most types) come back once');
@@ -67,6 +71,7 @@ const api = http.createServer((req, res) => {
     if (req.url === '/api/v1/generate') {
       const b = JSON.parse(body);
       if (b.prompt.includes('quota')) return send(429, { success: false, error: 'You have used today\'s 20 credits. They reset at 05:30 IST.' });
+      if (b.diagramType === 'c4' && b.prompt.includes('one view')) return send(200, { success: true, diagram: 'flowchart TD\n  U(["User<br/><small><i>[Person]</i></small>"]) --> W["Web<br/><small><i>[Container: React]</i></small>"]', project: { id: 'p3' } });
       if (b.diagramType === 'c4') return send(200, { success: true, diagram: '===SYSTEM===\nC4Context\n  Person(u, "User")\n===CONTAINER===\nC4Container\n  Container(a, "API")\n', project: { id: 'p1' } });
       return send(200, { success: true, diagram: 'erDiagram\n  CUSTOMER ||--o{ ORDER : places', project: { id: 'p2' }, audienceNote: b.audience === 'investor' ? 'Investors see the Managers view.' : undefined });
     }
@@ -82,6 +87,10 @@ assert.ok(!r.isError, r.content[0].text);
 assert.ok(r.content[0].text.includes('```mermaid\nerDiagram'));
 assert.ok(r.content[0].text.includes(`Open and edit in CloudSketch AI: ${baseUrl}/?code=`));
 assert.ok(r.content[0].text.includes('Note: Investors see the Managers view.'));
+// 0.1.1: the link carries the type that was asked for, even when the answer is a single view.
+const one = await callTool('generate_diagram', { description: 'A web app with React and Node, drawn as one view only.', diagram_type: 'c4' }, env);
+assert.strictEqual(new URL(one.content[0].text.match(/Open and edit in CloudSketch AI: (\S+)/)[1]).searchParams.get('type'), 'c4');
+assert.strictEqual(new URL(r.content[0].text.match(/Open and edit in CloudSketch AI: (\S+)/)[1]).searchParams.get('type'), 'erd');
 const g = seen.find((s) => s.url === '/api/v1/generate');
 assert.deepStrictEqual({ ...g.body }, { prompt: 'An online shop: customers place orders with several products.', diagramType: 'erd', audience: 'investor', source: 'mcp' });
 assert.strictEqual(g.auth, 'Bearer csk_good');

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+
+- Bundles cloudsketch-mcp 0.1.1: a C4 diagram's "Open and edit" link now opens it as C4 in CloudSketch AI, not as a process flowchart.
+
 ## 0.1.0
 
 - First release.

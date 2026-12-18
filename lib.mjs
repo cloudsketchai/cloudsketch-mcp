@@ -3,7 +3,7 @@
  * No dependencies: MCP over stdio is JSON-RPC 2.0, one message per line.
  */
 
-export const SERVER_INFO = { name: 'cloudsketch-ai', title: 'CloudSketch AI', version: '0.1.0' };
+export const SERVER_INFO = { name: 'cloudsketch-ai', title: 'CloudSketch AI', version: '0.1.1' };
 export const SUPPORTED_PROTOCOLS = ['2025-06-18', '2025-03-26', '2024-11-05'];
 export const DEFAULT_BASE_URL = 'https://cloudsketchai.com';
 const MAX_LINK_CHARS = 6000;
@@ -81,12 +81,18 @@ export function toBase64Url(text) {
   return Buffer.from(String(text), 'utf8').toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
+// CloudSketch draws C4 views as top-down flowcharts with C4 labels such as [Person] or [Container: React];
+// the site opens that format as C4 (other directions stay plain flowcharts, which it always draws).
+const C4_LABEL = /\[(?:Person|Software System|System|Container|Component)(?:\]|:)/i;
+const TOP_DOWN = /^(?:flowchart|graph)\s+TD\b/i;
+
 export function guessType(code) {
   const first = (String(code).split('\n').map((l) => l.trim()).find((l) => l && !l.startsWith('%%')) || '').toLowerCase();
   const table = [['sequencediagram', 'sequence'], ['classdiagram', 'class'], ['statediagram', 'state'], ['erdiagram', 'erd'], ['gantt', 'gantt'],
     ['journey', 'journey'], ['quadrantchart', 'quadrant'], ['mindmap', 'mindmap'], ['gitgraph', 'gitgraph'], ['sankey', 'sankey'], ['c4', 'c4'], ['pie', 'chart'], ['xychart', 'chart']];
   const hit = table.find(([p]) => first.startsWith(p));
-  return hit ? hit[1] : 'flowchart';
+  if (hit) return hit[1];
+  return TOP_DOWN.test(first) && C4_LABEL.test(String(code)) ? 'c4' : 'flowchart';
 }
 
 /** "Open in CloudSketch AI" link, or null when the diagram is too large for a link. */
@@ -174,7 +180,7 @@ export async function callTool(name, args = {}, env = {}) {
     for (const v of views) {
       if (v.name) out.push(`### ${v.name} view`);
       out.push('```mermaid', v.code, '```');
-      const link = deepLink(v.code, { baseUrl, title: v.name ? `${v.name} view` : '', type: views.length > 1 ? type : undefined });
+      const link = deepLink(v.code, { baseUrl, title: v.name ? `${v.name} view` : '', type });
       if (link) out.push(`Open and edit in CloudSketch AI: ${link}`);
       out.push('');
     }

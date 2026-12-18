@@ -1,6 +1,6 @@
 {
   "name": "cloudsketch-mcp",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "MCP server for CloudSketch AI: generate accurate architecture, database and process diagrams (C4, cloud, ERD, UML, sequence, flowchart and more) from Claude, Cursor or VS Code.",
   "mcpName": "io.github.cloudsketchai/cloudsketch-mcp",
   "license": "MIT",
