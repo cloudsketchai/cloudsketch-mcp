@@ -1,0 +1,7 @@
+vscode-extension/
+test.mjs
+server.json
+glama.json
+*.mcpb
+node_modules/
+.git/

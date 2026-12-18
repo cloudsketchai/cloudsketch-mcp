@@ -1,0 +1,82 @@
+{
+  "manifest_version": "0.3",
+  "name": "cloudsketch-ai",
+  "display_name": "CloudSketch AI",
+  "version": "0.1.1",
+  "description": "Accuracy-tested architecture, database and process diagrams (Mermaid) from plain English.",
+  "long_description": "CloudSketch AI turns a plain-English description into a diagram: C4 (context, container, component), cloud deployment, ERD, class, sequence, data flow and 12 more types, written for engineers, managers or investors. It returns Mermaid code and a link to open the diagram in CloudSketch AI, to change it in plain English or export it to PowerPoint, Word, PDF, PNG, SVG or draw.io. Every diagram type is tested on fresh prompts; results (internal, AI-graded) at cloudsketchai.com/benchmark. A free API token from cloudsketchai.com (Account → API tokens) is needed for generate_diagram and check_credits; open_in_cloudsketch and list_diagram_types work without one.",
+  "author": {
+    "name": "CloudSketch AI",
+    "email": "webadmin@cloudsketchai.com",
+    "url": "https://cloudsketchai.com"
+  },
+  "homepage": "https://cloudsketchai.com/mcp",
+  "documentation": "https://cloudsketchai.com/mcp",
+  "support": "https://github.com/cloudsketchai/cloudsketch-mcp/issues",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cloudsketchai/cloudsketch-mcp"
+  },
+  "license": "MIT",
+  "icon": "icon.png",
+  "server": {
+    "type": "node",
+    "entry_point": "server.mjs",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/server.mjs"
+      ],
+      "env": {
+        "CLOUDSKETCH_API_TOKEN": "${user_config.api_token}"
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "generate_diagram",
+      "description": "Turn a plain-English description into a diagram (Mermaid) in one of 18 types. Uses credits."
+    },
+    {
+      "name": "open_in_cloudsketch",
+      "description": "Link that opens any Mermaid in the CloudSketch AI editor to edit or export. No account or credits."
+    },
+    {
+      "name": "check_credits",
+      "description": "Show the plan and credits left for the token's account."
+    },
+    {
+      "name": "list_diagram_types",
+      "description": "List the 18 diagram types and what each is for."
+    }
+  ],
+  "keywords": [
+    "diagram",
+    "mermaid",
+    "architecture",
+    "c4",
+    "erd",
+    "uml",
+    "sequence",
+    "cloud"
+  ],
+  "user_config": {
+    "api_token": {
+      "type": "string",
+      "title": "CloudSketch AI API token",
+      "description": "Personal API token from cloudsketchai.com (Account → API tokens). Needed to generate diagrams; it can't read saved diagrams, billing or settings.",
+      "sensitive": true,
+      "required": false
+    }
+  },
+  "compatibility": {
+    "platforms": [
+      "darwin",
+      "win32",
+      "linux"
+    ],
+    "runtimes": {
+      "node": ">=18.0.0"
+    }
+  }
+}
