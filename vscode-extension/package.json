@@ -3,7 +3,7 @@
   "displayName": "CloudSketch AI: Architecture Diagram Generator",
   "description": "Generate architecture diagrams with AI in Copilot Chat: C4, cloud, ERD, UML, sequence and flowchart diagrams as Mermaid, with a link to edit and export them in CloudSketch AI.",
   "version": "0.1.1",
-  "publisher": "REPLACE-WITH-PUBLISHER-ID",
+  "publisher": "cloudsketchai",
   "license": "MIT",
   "icon": "images/icon.png",
   "galleryBanner": { "color": "#0B1E3F", "theme": "dark" },
