@@ -1,0 +1,31 @@
+# Day 159: publish server.json to the official MCP Registry under io.github.cloudsketchai/*.
+# The registry only lets organisation owners publish an org namespace; a run inside this
+# repository proves that with GitHub's OIDC token, so no personal login or token is needed.
+# Run it from the Actions tab ("Run workflow") after bumping the version in server.json
+# and publishing the same version to npm, or push a tag like v0.1.2.
+name: Publish to MCP Registry
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install mcp-publisher
+        run: |
+          curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_linux_amd64.tar.gz" | tar xz mcp-publisher
+
+      - name: Log in with GitHub OIDC
+        run: ./mcp-publisher login github-oidc
+
+      - name: Publish
+        run: ./mcp-publisher publish
